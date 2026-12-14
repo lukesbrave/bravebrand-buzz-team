@@ -22,6 +22,15 @@ const FRED = { id: "fred", pack: "fred-design", role: "Graphic Designer", slot: 
       run: "Three visual routes, then logo and homepage revisions with you",
       so: "Give your web team a design you’ve already signed off on." },
     desc: "Give Fred Tumi’s Brand Playbook and a handful of references. He’ll show you three ways your brand could look. Pick the one that feels like you and he’ll take it from logo to homepage." };
+// Gordy is hosted in a folder of his own. A member's link either is that
+// folder's (its membership names the Premium folder the rest of the team is
+// read from) or an older Premium link, which shows Gordy locked.
+const GORDY = { id:'salesrep', pack:'gordy-proposals', role:'Sales Manager', slot:'c',
+    stepName:'Step Eight', accent:'#6b7d3f', scale:0.93,
+    stats:{get:'A proposal deck built from your discovery call',
+      run:'Call summary, your options and prices, then the slides',
+      so:'Send the proposal while the call is still warm.'},
+    desc:'Give Gordy the recording of a discovery call. He plays the client’s own words back to them, lays out your options and prices, and hands you a proposal deck ready to present. You send it. He never makes up a price or a promise.' };
   const SEATS = [
   { id:'architect', pack:'architect', role:'Digital Home Manager', slot:'l1',
     stepName:'Step One', accent:'#4a7fb5', scale:1.1,
@@ -60,12 +69,7 @@ const FRED = { id: "fred", pack: "fred-design", role: "Graphic Designer", slot: 
       so:'Drop in a video. Get a finished edit back.'},
     desc:'Drop a video into Buzz, tell Blaze what you want, and he can get to work. His included tools help trim footage, turn longer recordings into clips, add captions and export finished videos. Prefer your own editor? He can help connect your existing workflow and guide you through setup. He also helps connect Meta and prepare ads for your review. Blaze checks the video tools are ready and helps with any setup first.' },
     FRED,
-    { id:'salesrep', pack:null, role:'Sales Manager', slot:'c',
-    stepName:'Step Eight', accent:'#6b7d3f', scale:0.93,
-    stats:{get:'Booked calls on a calendar that syncs itself',
-      run:'Pipeline, reminders, follow-ups, no-shows',
-      so:'Walk into meetings that booked themselves.'},
-    desc:'Politely relentless. Makes the calls, warms the leads, books the meetings, and never takes the third no personally. Still on the phone right now.' },
+    GORDY,
 ];
 const ROOMS = {
   strategist:'inset(0% 0% 70% 0%)',
@@ -149,6 +153,8 @@ function mountSheet(root, { agents, host }) {
   };
   let alive = true;
   let key = localStorage.getItem(STORE) || "";
+  let teamKey = "";  // the folder the rest of the team is read from, when the link is Gordy's
+  const keyFor = (s) => (s === GORDY ? key : teamKey || key);
   const manifests = {};
   const cards = {};
   let membership = null;
@@ -299,7 +305,7 @@ function mountSheet(root, { agents, host }) {
   }
   on($("#gate"), "submit", (e) => { e.preventDefault(); unlock($("#gatelink").value); });
   on($("#changelink"), "click", () => {
-    localStorage.removeItem(STORE); key = ""; membership = null; gateError = "";
+    localStorage.removeItem(STORE); key = ""; teamKey = ""; membership = null; gateError = "";
     for (const k of Object.keys(manifests)) delete manifests[k];
     for (const k of Object.keys(cards)) delete cards[k];
     renderAll(); $("#gatelink").focus();
@@ -372,7 +378,14 @@ function mountSheet(root, { agents, host }) {
     if (m.locked) {
       const typed = act.querySelector("#spotlink");
       const kept = typed ? typed.value : "", focused = typed && root.activeElement === typed;
-      act.innerHTML = premiumEntry
+      act.innerHTML = m.relink
+        ? `<form class="spot-unlock" data-unlock>
+            <label class="premium-title" for="spotlink">Gordy needs your latest link</label>
+            <p class="spot-tiny">He joined after your access link was made. Copy the current Premium link from the Skool classroom and paste it here. The rest of your team stays as it is.</p>
+            <input id="spotlink" aria-label="Current Premium access link" placeholder="Paste your current Premium access link" autocomplete="off">
+            <button class="cta" type="submit"${checking ? " disabled" : ""}>${checking ? "Checking…" : "Unlock Gordy"}</button>
+          </form>`
+        : premiumEntry
         ? `<form class="spot-unlock" data-unlock>
             <label class="premium-title" for="spotlink">Unlock your full team</label>
             <p class="spot-tiny">Paste your Premium access link from the Skool classroom.</p>
@@ -521,7 +534,7 @@ function mountSheet(root, { agents, host }) {
     try {
       let card = cards[s.pack];
       if (!card) {
-        try { card = await json(`${HOME}/${key}/${s.pack}/${m.card}`); }
+        try { card = await json(`${HOME}/${keyFor(s)}/${s.pack}/${m.card}`); }
         catch { throw new Error(OFFLINE); }
         if (hireKey !== key || !alive) { hiring = null; return; }
         if (card) cards[s.pack] = card;
@@ -530,7 +543,7 @@ function mountSheet(root, { agents, host }) {
       if (!def || typeof def.systemPrompt !== "string" || !def.name) throw new Error("The employee card didn't load. Try again.");
       const firstEver = !SEATS.some(hired);
       await agents.port({ source: "shared", type: type.key, name: s === FRED && def.name === "Fred" ? "Fred (Graphic Designer)" : def.name,
-        picture: s === FRED ? card.profile.avatarUrl : `${HOME}/art/${AVATARS[s.pack]}`, instructions: def.systemPrompt,
+        picture: s === FRED || s === GORDY ? card.profile.avatarUrl : `${HOME}/art/${AVATARS[s.pack]}`, instructions: def.systemPrompt,
         ...(type.key === claudeKey && typeof def.model === "string" && def.model.trim() ? { config: { ...type.defaults().config, model: def.model } } : {}) });
       if (!alive) return;
       hiring = null;
@@ -589,13 +602,16 @@ function mountSheet(root, { agents, host }) {
       return renderAll();
     }
     membership = value;
+    teamKey = value.tier === "premium" && /^[0-9a-f]{24}$/.test(value.packs_from || "") && value.packs_from !== key ? value.packs_from : "";
     renderAll();
-    const memberSeats = value.tier === "premium" ? SEATS : SEATS.filter(s => s !== FRED);
-    if (value.tier === "standard") { manifests[FRED.pack] = {locked: true}; renderAll(); }
+    const memberSeats = value.tier === "premium" ? SEATS : SEATS.filter(s => s !== FRED && s !== GORDY);
+    if (value.tier === "standard") { manifests[FRED.pack] = {locked: true}; manifests[GORDY.pack] = {locked: true}; renderAll(); }
     await Promise.all(memberSeats.filter((s) => s.pack).map(async (s) => {
       try {
-        const manifest = await json(`${HOME}/${key}/${s.pack}/manifest.json`);
+        const manifest = await json(`${HOME}/${keyFor(s)}/${s.pack}/manifest.json`);
         if (!alive || key !== requestedKey) return;
+        // An older Premium link has no Gordy folder: show him locked, with where to get the current link.
+        if (s === GORDY && !manifest) { manifests[s.pack] = {locked: true, relink: true}; renderAll(); return; }
         if (s === FRED && !manifest) loadError = "Fred’s Premium card could not be loaded.";
         if (manifest && alive) { manifests[s.pack] = manifest; renderAll(); }
       } catch { if (alive) { loadError = OFFLINE; renderAll(); } }
