@@ -19,10 +19,24 @@ async function fixture(options={}) {
  window.HTMLCanvasElement.prototype.getContext=()=>({clearRect(){}});
  const card={definition:{name:'Simon — Digital Home Manager',systemPrompt:'Unchanged fixture instructions.\nRetain exact bytes.',model:'opus'}};
  let saved=options.records ?? (options.names ? options.names.map(name=>({name})) : options.existing?[{name:card.definition.name}]:[]);
- let page,requests=0,manifestDone=false;const calls=[],subscribers=[];
+ let page,requests=0,manifestDone=false;const calls=[],subscribers=[],seen=[];
  const ctx={react:React,pages:{register:p=>page=p},agents:{snapshot:()=>({agents:saved}),subscribe:fn=>{subscribers.push(fn);return()=>{};},types:()=>options.types??[claude],port:async input=>{calls.push(input);if(options.portError)throw Error('Fixture hire failed');saved.push({name:input.name});subscribers.forEach(fn=>fn());return{notes:[]};}},host:{request:async({url})=>{
    requests++;if(options.offline)throw Error('Fixture offline');if(options.refused)return{status:403,body:'{}'};
-   const path=new URL(url).pathname;
+   const path=new URL(url).pathname;seen.push(path);
+   if(options.gordy){
+     // '1'×24 is an older Premium link with no Gordy; '9'×24 is Gordy's own folder, which names '1'×24 as the team's.
+     const slug=path.split('/')[1],own='9'.repeat(24),team='1'.repeat(24);
+     if(path.includes('/gordy-proposals/')){
+       if(options.tier==='standard')throw Error('Unexpected Standard request for Gordy');
+       if(slug!==own)return{status:404,body:''};
+       if(path.endsWith('/manifest.json'))return{status:200,body:JSON.stringify({display:'Gordy',card:'1/gordy.agent.json'})};
+       return{status:200,body:JSON.stringify({definition:{name:'Gordy',model:'claude-opus-5-5',systemPrompt:'Gordy instructions'},profile:{avatarUrl:'https://images.example/gordy.png'}})};
+     }
+     if(slug===own){
+       if(path.endsWith('/membership.json'))return{status:200,body:JSON.stringify({tier:'premium',agent_updates:true,packs_from:team})};
+       return{status:404,body:''};
+     }
+   }
    if(path.includes('/fred-design/')){
      if(options.tier === 'standard') throw Error('Unexpected Standard request for Fred');
      if(path.endsWith('/manifest.json'))return {status:200,body:JSON.stringify({display:'Fred',card:'1/fred.agent.json'})};
@@ -58,7 +72,7 @@ async function fixture(options={}) {
    next.apply(ctx);
    return reopen();
  };
- return{root,calls,card,hire,close,reopen,replacePlugin,requests:()=>requests};
+ return{root,calls,card,hire,close,reopen,replacePlugin,seen,requests:()=>requests};
 }
 for(const mobile of [false,true]) {
  for(const tier of ['standard','premium'])test(`${mobile?'narrow':'wide'} ${tier}: exact instructions and Opus, then no duplicate`,async()=>{
@@ -236,4 +250,49 @@ test('hiring uses defaults directly even when provider model controls are availa
   assert.deepEqual(f.calls[0].config,{...defaults,model:'opus'});
   assert.equal(f.calls[0].instructions,f.card.definition.systemPrompt);
  }finally{f.close();}
+});
+
+test('an older Premium link shows Gordy locked; the current link unlocks him and keeps the team', async()=>{
+ const f=await fixture({gordy:true});
+ const own='9'.repeat(24),team='1'.repeat(24);
+ try{
+  const seat=f.root.querySelector('[data-seat="salesrep"]');
+  await wait(()=>f.seen.includes(`/${team}/gordy-proposals/manifest.json`));
+  seat.click();
+  await wait(()=>f.root.querySelector('#spot-act').textContent.includes('Gordy needs your latest link'));
+  assert.equal(f.root.querySelector('[data-hire="salesrep"]'),null);
+  assert.equal(f.root.querySelector('#spot-act a.cta'),null,'a Premium member is not sent to upgrade');
+  f.root.querySelector('#spotlink').value=`https://home.bravebrand.com/?key=${own}`;
+  f.root.querySelector('#spot-act form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+  await wait(()=>f.root.querySelector('[data-hire="salesrep"]'));
+  assert.equal(localStorage.getItem('bravebrand.team.key'),own);
+  assert.equal(f.root.querySelector('#tiername').textContent,'Premium');
+  f.root.querySelector('[data-hire="salesrep"]').click();
+  await wait(()=>f.calls.length===1);
+  assert.equal(f.calls[0].name,'Gordy');
+  assert.equal(f.calls[0].instructions,'Gordy instructions');
+  assert.equal(f.calls[0].picture,'https://images.example/gordy.png');
+  assert.equal(f.calls[0].config.model,'claude-opus-5-5');
+  assert.ok(f.seen.includes(`/${own}/gordy-proposals/1/gordy.agent.json`));
+  // everyone else is still read from the team's folder, never from Gordy's
+  assert.deepEqual(f.seen.filter(p=>p.startsWith(`/${own}/`)&&!p.includes('/gordy-proposals/')),[`/${own}/membership.json`]);
+  assert.ok(f.seen.filter(p=>p===`/${team}/architect/manifest.json`).length>=2);
+  f.root.querySelector('[data-seat="architect"]').click();
+  await wait(()=>f.root.querySelector('[data-hire="architect"]'));
+  f.root.querySelector('[data-hire="architect"]').click();
+  await wait(()=>f.calls.length===2);
+  assert.equal(f.calls[1].instructions,f.card.definition.systemPrompt);
+  assert.ok(f.seen.includes(`/${team}/architect/builder.agent.json`));
+ } finally { f.close(); }
+});
+test('Standard sees Gordy as a Premium upgrade and never asks for his files',async()=>{
+ const f=await fixture({gordy:true,tier:'standard'});
+ try{
+  await wait(()=>f.root.querySelector('#tiername').textContent==='Standard');
+  f.root.querySelector('[data-seat="salesrep"]').click();
+  await wait(()=>f.root.querySelector('#spot-act').textContent.includes('Want the full team?'));
+  assert.equal(f.root.querySelector('[data-hire="salesrep"]'),null);
+  assert.doesNotMatch(f.root.querySelector('#spot-act').textContent,/latest link/);
+  assert.equal(f.seen.some(p=>p.includes('gordy')),false);
+ } finally { f.close(); }
 });
