@@ -17,7 +17,7 @@ Already Premium? Open a locked employee and choose **Already Premium? Enter your
 
 ## Already have your team?
 
-Keep your existing employees and conversations. This plugin does not replace their training or automatically update them. If an employee you already have is not recognised, ask for help before hiring another copy.
+Keep your existing employees and conversations. This plugin only updates their training when you choose **Update training**. If an employee you already have is not recognised, ask for help before hiring another copy.
 
 ## Training
 
