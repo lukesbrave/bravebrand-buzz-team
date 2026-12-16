@@ -82,6 +82,8 @@ const ROOMS = {
 };
 const INTRO = 'Eight employees run your Digital Home. Hire them in order, starting with your Digital Home Manager. Press Employ Me and say hello.';
 
+/*TRAINING*/
+
 const MARKUP = `
 <div class="bb-root">
 <div class="bb-scroll">
@@ -164,14 +166,13 @@ function mountSheet(root, { agents, host }) {
   let premiumEntry = false;
 
   // Recognise the verified previous Blaze name without changing existing agents.
-  const agentNames = () => new Set(agents.snapshot().agents.map((a) => a.name));
   const displayOf = (s) => (s.pack && manifests[s.pack] && manifests[s.pack].display) || "";
-  const hired = (s) => {
-    const names = agentNames();
-    return !!(s.pack && displayOf(s) && (names.has(displayOf(s)) ||
-      (s === FRED && names.has("Fred (Graphic Designer)")) ||
-      (s.pack === "blaze" && names.has("Blaze (Video Editor & Ads Manager)"))));
+  const hiredAgent = (s) => {
+    if (!s.pack || !displayOf(s)) return undefined;
+    const names = [displayOf(s), s === FRED && "Fred (Graphic Designer)", s.pack === "blaze" && "Blaze (Video Editor & Ads Manager)"];
+    return agents.snapshot().agents.find((a) => names.includes(a.name));
   };
+  const hired = (s) => !!hiredAgent(s);
   const agentName = (s) => (/^[A-Z][a-z]+(?= \()/.exec(displayOf(s)) || [displayOf(s) || s.role])[0];
 
   // ---------- height: the board fills the page area like 100vh did ----------
@@ -343,6 +344,7 @@ function mountSheet(root, { agents, host }) {
   const spotCard = $("#spot-card");
   const spotImg = $("#spot-img");
   let open = null, returnFocus = null, hiring = null, hireError = "";
+  let updating = null, trainingNote = "";
 
   const claudeKey = "buzz.claude-code/claude-code";
   const hireTypes = () => agents.types().filter(t => !t.remote &&
@@ -406,6 +408,15 @@ function mountSheet(root, { agents, host }) {
     }
     if (hired(s)) {
       act.innerHTML = `<span class="spot-tiny">${agentName(s)} is on your team in this community. Find them in Agents and say hello.</span>`;
+      const record = hiredAgent(s);
+      if (host.spawn && SKILL_FOLDERS[record.type] && (record.place ?? "here") === "here") {
+        const button = document.createElement("button");
+        button.className = "premium-secondary"; button.type = "button"; button.dataset.train = s.id;
+        button.disabled = !!updating; button.textContent = updating === s.id ? "Checking training…" : "Update training";
+        const status = document.createElement("span");
+        status.className = "spot-tiny"; status.setAttribute("role", "status"); status.textContent = trainingNote;
+        act.append(button, status);
+      }
       return;
     }
     const busy = hiring === s.id;
@@ -425,12 +436,12 @@ function mountSheet(root, { agents, host }) {
       return;
     }
     act.innerHTML = `<button class="cta" data-hire="${s.id}"${busy ? " disabled" : ""}>${busy ? "Hiring…" : "Employ Me"}</button>
-      <span class="spot-tiny">${hireError || `${agentName(s)} joins this community straight away. Say hello in Buzz.`}</span>`;
+      <span class="spot-tiny">${hireError || busy && `Adding ${agentName(s)}’s training to this computer…` || `${agentName(s)} joins this community straight away. Say hello in Buzz.`}</span>`;
   }
 
   function openSpot(s) {
     if (!open) returnFocus = root.activeElement;
-    if (open !== s) { hireError = ""; premiumEntry = false; }
+    if (open !== s) { hireError = ""; trainingNote = ""; premiumEntry = false; }
     open = s;
     $("#spot-stats").innerHTML = s.stats
       ? `<div><dt>You get</dt><dd>${s.stats.get}</dd></div>
@@ -482,6 +493,8 @@ function mountSheet(root, { agents, host }) {
       spot.querySelector("[data-premium-entry]").focus(); return;
     }
     if (e.target.closest("button[data-retry]")) { loadError = ""; boot(); return; }
+    const train = e.target.closest("button[data-train]");
+    if (train && !train.disabled) { updateTraining(SEATS.find((q) => q.id === train.dataset.train)); return; }
     const button = e.target.closest("button[data-hire]");
     if (!button || button.disabled) return;
     const s = SEATS.find((q) => q.id === button.dataset.hire);
@@ -522,33 +535,68 @@ function mountSheet(root, { agents, host }) {
     hireError = message;
     renderAll();
   }
+  async function cardOf(s) {
+    if (cards[s.pack]) return cards[s.pack];
+    const from = key;
+    let card;
+    try { card = await json(`${HOME}/${keyFor(s)}/${s.pack}/${manifests[s.pack].card}`); }
+    catch { throw new Error(OFFLINE); }
+    if (from !== key || !alive) return null;
+    if (card) cards[s.pack] = card;
+    return card;
+  }
+  function keptNote(result) {
+    const named = (reason) => result.kept.filter((k) => k.reason === reason).map((k) => k.skill).join(", ");
+    const changed = [named("changed"), named("linked")].filter(Boolean).join(", ");
+    return changed ? ` These have your own changes, so they were left as they are: ${changed}.` : "";
+  }
+  async function updateTraining(s) {
+    if (updating || hiring) return;
+    updating = s.id; trainingNote = ""; renderAll();
+    let note;
+    try {
+      const record = hiredAgent(s), card = await cardOf(s);
+      if (!record || card === null) { updating = null; renderAll(); return; }
+      const result = await installTraining(host, record.type, card?.definition?.systemPrompt);
+      note = (result.added.length + result.updated.length
+        ? `${agentName(s)}’s training is updated. Start a new chat to use it.`
+        : result.kept.length ? "Nothing needed updating." : `${agentName(s)}’s training is already up to date.`)
+        + keptNote(result) + (result.backup ? ` The old files are in ${result.backup}.` : "");
+    } catch (error) {
+      note = `The training wasn’t updated. ${String((error && error.message) || error)}. ${agentName(s)} carries on as before.`;
+    }
+    updating = null;
+    if (open === s) trainingNote = note;
+    renderAll();
+  }
   async function doHire(s, anchor, selectedType) {
     const m = manifests[s.pack];
     if (!m || m.locked || hired(s) || hiring || (s === FRED && membership?.tier !== "premium")) return;
-    const hireKey = key;
     const types = hireTypes();
     if (!selectedType && types.length > 1) return openSpot(s);
     const type = selectedType ? types.find(t => t.key === selectedType) : types[0];
     if (!type) return showHireError(s, "Connect Goose, Claude or Codex under Settings → Agent setup, then try again.");
     hiring = s.id; hireError = ""; renderAll();
     try {
-      let card = cards[s.pack];
-      if (!card) {
-        try { card = await json(`${HOME}/${keyFor(s)}/${s.pack}/${m.card}`); }
-        catch { throw new Error(OFFLINE); }
-        if (hireKey !== key || !alive) { hiring = null; return; }
-        if (card) cards[s.pack] = card;
-      }
+      const card = await cardOf(s);
+      if (card === null) { hiring = null; return; }
       const def = card && card.definition;
       if (!def || typeof def.systemPrompt !== "string" || !def.name) throw new Error("The employee card didn't load. Try again.");
       const firstEver = !SEATS.some(hired);
-      await agents.port({ source: "shared", type: type.key, name: s === FRED && def.name === "Fred" ? "Fred (Graphic Designer)" : def.name,
+      // Training first, so it is there for the first conversation. If it can't
+      // be installed the hire goes ahead: the card still tells the employee how
+      // to ask for it and download it on their first job.
+      let trained = null;
+      try { trained = await installTraining(host, type.key, def.systemPrompt); }
+      catch (error) { console.warn("BraveBrand Team: training not installed at hire:", String((error && error.message) || error)); }
+      await agents.port({ source: "shared", type: type.key, name: s === FRED && def.name === "Fred" ? "Fred (Graphic Designer)" : s.pack === "blaze" && def.name === "Blaze" ? displayOf(s) : def.name,
         picture: s === FRED || s === GORDY ? card.profile.avatarUrl : `${HOME}/art/${AVATARS[s.pack]}`, instructions: def.systemPrompt,
         ...(type.key === claudeKey && typeof def.model === "string" && def.model.trim() ? { config: { ...type.defaults().config, model: def.model } } : {}) });
       if (!alive) return;
       hiring = null;
       if (open) closeSpot();
       renderAll();
+      const training = trained ? ` Training is in place.${keptNote(trained)}` : " Training gets added on the first job.";
       const colors = [s.accent, "#16314c", s.accent, "#bbdcef"];
       const target = roomEl(s.id) || house;
       const box = target.getBoundingClientRect(), frame = shell.getBoundingClientRect();
@@ -556,9 +604,9 @@ function mountSheet(root, { agents, host }) {
       if (firstEver) {
         const t = setTimeout(() => burst(shell.clientWidth / 2, shell.clientHeight / 3, colors, 90), 350);
         disposers.push(() => clearTimeout(t));
-        flashPulse("Your company just made its first hire.", 6000);
+        flashPulse(`Your company just made its first hire.${training}`, 6000);
       } else {
-        flashPulse(`${agentName(s)} just joined your team.`, 4000);
+        flashPulse(`${agentName(s)} just joined your team.${training}`, 6000);
       }
     } catch (error) {
       if (!alive) return;

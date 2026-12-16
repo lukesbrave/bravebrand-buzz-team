@@ -82,6 +82,245 @@ const ROOMS = {
 };
 const INTRO = 'Eight employees run your Digital Home. Hire them in order, starting with your Digital Home Manager. Press Employ Me and say hello.';
 
+// Training, installed at hire. tools/build.py puts this file inside the plugin;
+// the tests import it on its own.
+//
+// Buzz gives an installed plugin no file API that writes, so one declared
+// process does both directions: `tar` (part of macOS and of Windows 10 and
+// later) reads the skills folder out to us and unpacks what we send it. A
+// process's input and output are text, so archives travel base64-encoded, which
+// that tar reads and writes itself. Every decision is made here, not by tar.
+const KNOWN = new Set(["00fbe0cb9965fe36","010ed2452273a6a0","01e46716929b9cb1","02e158eb30f85c35","031254b3c74da746","0364cc97a6619fc3","038eee50701f148a","0462f93f78f17483","049f0bf78bd29eb7","04ba67544af70435","054f17a0161e61f9","056e3fc4f1769fc2","056e741fea25e53a","06141cec9c4735dc","0629ae5a730a4420","06716b55bf1c770c","067a563eb447016b","06cf133ec9761ef6","06d5293a0e9caaf1","06e3a2590c27554a","0876bba447070c52","0884548929f016eb","09491fe351247138","097460ea12e38904","09ef981f94d68be1","0a0b38cd4f8791cf","0a2740ab291b93f7","0ac06ce7a6ab2cad","0bd9f93c0cd13cf4","0bddd468f894d21f","0c9531ab5b11b7e5","0d252bd449c730ca","0d5e54f1de093d8a","0d9e7b76fac1db94","0de095d78a4d3060","0dfb2388e82197f2","0ff489ed38940b16","10633a5daf89eb11","1093edcaa03bb594","10a72e10b18c0a65","110fc2463feae4f4","118425ae909e4d89","125fdbeec90db080","12dea729bda51893","14035e567775f23c","14228d5d48ee6232","158f13fa38b35492","15c27622a9a530e6","17afe2766805ed02","187d62b8d7b16d40","18b27aa83527728b","18e7754a7223e7f7","1b4531f6c209606b","1b53d6a21989bd84","1dc285ccffcf151e","201435d661396689","207a84e097733adc","2133d5b17929f1b2","21958c762c236aff","21a75423ed2faab6","228ac82dc2ffee09","22a95f7cf7d2c4a0","2453df3f70de1bbd","254fdca17e57d4df","25f361c59ef6384e","25f687af5c494e65","268b3a80ed040654","269588c1105640f8","272c221f10dc9cc3","27b9da6b5db33284","27c7b78fd7659414","28043a7477582796","280852a36c9e8f91","28b75b2ccad0c226","28fcc070bcb93be6","29548e25cda1aff1","29ccc307c4fb11df","2a1f82172cf7a613","2a5b26ee889b13a2","2ad64928775cff6a","2aef30a82997f910","2b68d26b6b405433","2bb0212bc163e816","2d66565c516af065","2e08ef782dd67a97","2e6200332caf2b68","2e93f58c8b3b10ba","2ef81ed1949df82d","2f429d20a0af7689","2f61b3993f163922","304a54e7287e18e8","31f4d69306dc0aaf","32067127c74feb09","321af6a287a33940","32204e967148ccab","331e41c60a4c3e4a","341a54c0f9f9d5e5","341e467113eda808","34a90f14baef0fea","34f2254d599f75f9","3591dfefc65687e6","36717d8048be368d","381cac4b8f156ae1","399e0a181c07f232","3ab1cffea976d0f0","3b8bd33d0e344211","3c33f485967fa9b4","3c82bddf33c3ff43","3cee45c11309093e","3d23eba1064e2ff5","3dc4658cf39fc1ee","3dd93a075fc344de","3e922abb0334a6ad","3eaaaa78875a5344","3eb799cafe79621c","3f6632459984de5d","3f98100d0c469f0a","3f9ede4a11f909cf","3ff989e8973ca8c8","41e370ac4f1fb119","42224b7a0c392378","426ff788f9a0599e","435dc248627f665e","43641dd8d23bd3e7","43bce405fcdf4772","450920a57cc69f1f","4537d4f7f2b1499c","45f74e8540019470","4688638d6adb3f29","46b452b12d7d9cab","4744c95b9cfa3f6a","47d7f97ae14e5835","4894f3a1531720de","48f2ee47b160af9b","4999b575734f1fe8","49aac2456502707e","49d5188cfe2f0763","4a857793440e69ce","4b00683b348d43ec","4be7d9e3342378aa","4cff549f20a74912","4d29461ef6ffec6d","4d429fb3eddec31b","4d61447b2fbe5b6f","4e0408070a7e33a0","4e8aa0e5c801d44b","4f12077b27550686","4f17200f518c4eec","4f19247f9ad9c235","50c974710b3b66a4","51e9f80fe806052c","522f6bbb59721526","5271268ab3dbe475","52f8961e2e35aa9f","53595ad972ba4b95","5392959f42a30fe8","5432b254afcdbae7","551feaddee4355eb","562f0e474f224095","56f869d04e4eca56","577926290ff2cad0","5781f1a35cb986a9","57fb1e6d9122a69c","58192127449bb822","58b9c8113b61e4ba","58ee5aaaba6f29a7","593d88599801ab12","5995af21fa8b9984","5a24586e7f623fb7","5a5d088a15b0155f","5b0e49768234d84d","5b8951711c295ba2","5c2499885143170e","5cce6779caefaeac","5ce999529c0b4c65","5d3689c7a2d486ef","5d6e3cbc459eb042","5dbfca8c30157d91","5e08fa174ec89c10","5f0d15412f740231","5fc9ce1c98d92dfc","5fec62815217e5c3","600102649c384a18","60ec323a9e399ab5","635d52290d1c3f73","650752d05b0ab17b","652c2eca53df9ee7","65bde1c4e25f0e27","66e163edc5b5a457","67cd2e1481d8dd11","6968f1a90f9138d6","69e548c5137f3e3d","6b5f4be18b81d4ca","6c64b4ae82375bb9","6c6eb7679e7c3893","6cfff44d89b0f3bc","6d4ed8b41dd239cc","6d79f2ccacd0420a","6d89381ea6513603","6e3140a6ef8361fe","6e3cdd1bb591fbf5","6fff7f60013c5638","7202cddebddabd29","722f02eae4340c8e","72504c8896c65d34","72a3107a2ec7ab8a","7333c65051728743","73f18c9789b3d1ad","7455fd304a1ac5e8","74c38ae7bee166e4","76aa6e456f8cb77a","76f9c82c5b8ec00c","7833641ecf762b5f","7b4c1b9eb9ce1f88","7b5922f91f6ab8fc","7c483973b4746759","7c911e4207b7591a","7d1ae3c673bd5ef9","7dd552da7226c282","7e62f78cfaae8c1c","7eb9a42dd2d6ff1d","7f657c9646e9752e","80058882cdd24e08","80d7af9656c85ff2","818e44bc789ff8e5","81e1d01c46fd7257","81ee46cdd4046999","82786caa69e77f50","82e44f7fa6839ae0","8359dfb5ec9a7600","853949906bca8f68","8572b6cd5d4da831","868ca2d8170f98f4","86cc8c4c2c369d75","8770d42cc164721f","87a5498a0a3e3a11","87e5c8d3a9bc0cad","88184b67171759fd","88ea2321aa13e70f","895e2afc597c61eb","898b7819a0f58869","8b27477899358c13","8b8dc9484a10073b","8d27d65728c36db4","8d9d72141efacf7b","8db8a1ceee3c1881","8f4113664c60dc55","8fdcb6dbf4ee78a9","909c92a057a4f90e","90e4aa9398a34a8f","916ff12976db2f79","91b6eab202da39ba","91bad22c3bda2bfa","940e19228fbb89fb","9487ac6b6d573beb","957a38073b464432","966636d9823e2743","9759a5d5eb7ebf5d","9773d3e9010634a9","9846fc2537f810e1","99e3fc6de424fa5d","9adbb1eead145675","9bd4821bd8b369dd","9d68957822e3d21e","9e6831348a4286d3","a12f098fddb18c52","a27e87938e0b2ae4","a2f23dbcabf4074d","a3783140812f53f1","a39e9ea9ea2ea765","a3bd6b802adeed02","a40d4b1a5e373995","a45719344db0d717","a5600a7831e04e16","a6366ef1b2b7ef61","a68686a298f564a1","a6d4082452c97c37","a6f3f1d81fdeef20","a7972fe1d5f0f3a1","a87ff2ee719a8463","a989dd6f7d8e9092","a9f0ea9e1cdd16bf","aa439a7e075ca18a","aad419b58d514d5f","ab6ce4c31bb55981","abafee45210347a4","abb56cfb3ae9b97b","adf21d2b7ddaec1f","af1bee62e2e8ed00","afd2676b0ee00029","b0090f68a3a08db5","b0be6a957b2711a7","b1c8a64ebe010d6a","b2500299cee04a49","b3243e59316caef4","b3824bcf6519bdf6","b3dd0ed7d03220bf","b3f47faeec21dbfb","b425af939881a306","b42d7086e9362205","b6888f41c05caebc","b731badd305417ad","b77a8b033472f111","b77e00f986ac525a","b82bc00d09731510","b9d9f221dc1a655c","baf1e2f861465d5d","bb9c0e2f2c6afcb3","bbfcd240b03f2271","bc843d354381d42d","bc9a679380dda821","bf3e535d1f0f4198","bfbc7b29376da13b","c0d2597c527ebbd8","c1e779c4e21a3069","c30f3e33d09db6d1","c3239fa2749a7f2a","c3a2b58e1c2f3dac","c4aa2308012e57c0","c5f6ab3f6353cfbc","c711454ec76e653e","c727a779cf6039b6","c753119fb198b053","c77db4b3b3716eb6","c8891cd9cb1a209f","c8a34bbac9a8cd57","c8be0d50c9724512","c8e49a4833b9e998","c950522de0c09425","c9fda8613b3a9e5d","ca8e42a507ffddab","caaf4ea403903b75","cb74f391a1b4c44d","cc6ad9cb098ab706","cd08defc62cad08b","cd4413dad389c78a","cdf44eccce1d54ba","ce309621d34d8221","ce897af02f652b95","cf23b828df12da92","cf514000b4ed95dd","cfbf7b2ad477cf43","d04765455508b379","d122292c14738d69","d2094e914be96243","d22267a782382333","d30550fb80034d72","d393471d9d0f1209","d3b4713f8b82ba86","d4bd532801ac61ae","d5a07850b05ffd99","d68917a68020256d","d6895f10a32bfaa9","d7ca329c3761a640","dcff6857f704444f","dd1880fb189bb315","de1d3182316eab5b","de88ebf3ced36029","de8a0721b944a61f","df52965e70b27622","dfb914978ec0cea8","e1a20c3e4ebd3cf7","e26201ee2e296c61","e33b2a2fdaca8774","e396e384a173ea98","e42ae96bff0300ec","e4792c81af22b699","e4bd4b62db53cbc1","e5d9728eaeda9172","e5f40fce4e840de9","e6bd16487e33ade9","e770e8d35613f5e6","e7b9d019d4881bd0","e9369be86b8981a9","e9c955804a81706a","eaa2fce0651a947d","eda908e07eaa2130","ee3081505ba4d992","ee59e144810a498b","ee5ec342edcec8c9","eedafd7e0e0bf2d1","ef832b0d0ee22f35","efff6de6885ae18c","f0b11614c4208115","f10ce0864d0d19d2","f20029c782bada20","f47f10bc5fbf8ca3","f499b64285463450","f525f9771f0c8eb1","f61b30f8e1eecb0b","f656d2c22f7a6893","f6dda9dd0dae31c7","f977d00da07bda2b","fa97937b29b81c95","fad77810a5a0d5c6","fb406a0df402cf4a","fc7a1c17c13d4506","fc9bf9feb7a2ef27","fd70b6ca0b2f259c","ff7ef4a7c03dafa7","ff9bfd6facd21053","fff5ba9f68e23e77","ffff0d3311099ace"]);
+const RECEIPT = ".bravebrand-training.json";
+const BACKUPS = "~/.bravebrand/training-backups";
+const MAX_DOWNLOAD = 8 * 1024 * 1024, MAX_UNPACKED = 30 * 1024 * 1024, MAX_FILES = 120;
+const SKILL_FOLDERS = {
+  "buzz.claude-code/claude-code": "~/.claude/skills",
+  "buzz.codex/codex": "~/.agents/skills",
+  "buzz.goose/goose": "~/.agents/skills",
+};
+
+const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+const sha256 = async (bytes) => hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+/** A published file, named without saying what it is: this repo is public. */
+const fingerprint = async (path, hash) =>
+  (await sha256(new TextEncoder().encode(`${path}\n${hash}`))).slice(0, 16);
+
+/** The archive a card names, or null when it names none or more than one. */
+function trainingOf(prompt) {
+  const urls = new Set(String(prompt).match(/https:\/\/home\.bravebrand\.com\/[0-9a-f]{24}\/[A-Za-z0-9._/-]+?\.tar\.gz/g) || []);
+  const hashes = new Set(Array.from(String(prompt).matchAll(/SHA-256:\s*([0-9a-f]{64})\b/g), (m) => m[1]));
+  return urls.size === 1 && hashes.size === 1 ? { url: [...urls][0], sha256: [...hashes][0] } : null;
+}
+
+// ---------- tar ----------
+const text = (bytes) => { const end = bytes.indexOf(0); return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end)); };
+const octal = (bytes) => { const value = text(bytes).trim(); return value ? parseInt(value, 8) : 0; };
+function readTar(bytes) {
+  const entries = [];
+  for (let at = 0; at + 512 <= bytes.length;) {
+    const head = bytes.subarray(at, at + 512);
+    if (head.every((b) => b === 0)) return entries;
+    let sum = 0;
+    for (let i = 0; i < 512; i++) sum += i >= 148 && i < 156 ? 32 : head[i];
+    if (octal(head.subarray(148, 156)) !== sum) throw new Error("The training archive is damaged");
+    const size = octal(head.subarray(124, 136)), prefix = text(head.subarray(345, 500));
+    const name = text(head.subarray(0, 100));
+    const type = String.fromCharCode(head[156] || 48);
+    if (!(size >= 0) || at + 512 + size > bytes.length) throw new Error("The training archive is cut short");
+    entries.push({ path: ((text(head.subarray(257, 262)) === "ustar" && prefix ? `${prefix}/` : "") + name).replace(/\/$/, ""),
+      type, mode: octal(head.subarray(100, 108)), bytes: bytes.subarray(at + 512, at + 512 + size) });
+    at += 512 + Math.ceil(size / 512) * 512;
+  }
+  throw new Error("The training archive is cut short");
+}
+function writeTar(files) {
+  const parts = [], encoder = new TextEncoder();
+  for (const { path, mode, bytes } of files) {
+    const head = new Uint8Array(512);
+    const put = (at, value) => head.set(encoder.encode(value), at);
+    const number = (at, length, value) => put(at, value.toString(8).padStart(length - 1, "0"));
+    let name = path, prefix = "";
+    if (name.length > 100) {
+      const cut = path.indexOf("/", path.length - 101);
+      name = path.slice(cut + 1); prefix = path.slice(0, cut);
+      if (cut < 1 || prefix.length > 155) throw new Error("A training file's name is too long");
+    }
+    put(0, name); number(100, 8, mode & 0o111 ? 0o755 : 0o644); number(108, 8, 0); number(116, 8, 0);
+    number(124, 12, bytes.length); number(136, 12, Math.floor(Date.now() / 1000));
+    put(148, "        "); put(156, "0"); put(257, "ustar\u000000"); put(345, prefix);
+    put(148, `${head.reduce((a, b) => a + b, 0).toString(8).padStart(6, "0")}\0 `);
+    parts.push(head, bytes, new Uint8Array((512 - (bytes.length % 512)) % 512));
+  }
+  parts.push(new Uint8Array(1024));
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const part of parts) { out.set(part, at); at += part.length; }
+  return out;
+}
+const encode = (bytes) => {
+  const lines = ["begin-base64 644 -"];
+  for (let i = 0; i < bytes.length; i += 57) lines.push(btoa(String.fromCharCode(...bytes.subarray(i, i + 57))));
+  return `${lines.join("\n")}\n====\n`;
+};
+const decode = (output) => {
+  const match = /^begin-base64[^\n]*\n([A-Za-z0-9+/=\s]*?)\r?\n====/.exec(output);
+  if (!match) throw new Error("Couldn't read the skills folder");
+  return Uint8Array.from(atob(match[1].replace(/\s/g, "")), (c) => c.charCodeAt(0));
+};
+async function tar(host, cwd, args, input) {
+  let output = "", timer;
+  const run = await host.spawn("training", { args, cwd, env: { COPYFILE_DISABLE: "1" }, onStdout: (data) => { output += data; } });
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Installing the training took too long")), 30000); });
+  try {
+    // tar can stop at the archive's end before the last bytes are taken, so a
+    // failed write only counts if tar failed too. Every write is read back.
+    const written = Promise.resolve(run.end(input)).catch(() => {});
+    const code = await Promise.race([run.exited, late]);
+    await Promise.race([written, late]);
+    return { code, output };
+  } catch (error) {
+    await Promise.resolve(run.kill()).catch(() => {});
+    throw error;
+  } finally { clearTimeout(timer); }
+}
+
+// ---------- the skills folder ----------
+/** What is at each path now: a file, or anything else (a folder, a link). */
+async function look(host, root, paths) {
+  const asked = new Set(paths);
+  for (const path of paths) for (let cut = path.lastIndexOf("/"); cut > 0; cut = path.lastIndexOf("/", cut - 1)) asked.add(path.slice(0, cut));
+  // It exits with an error for each path that isn't there yet, which is fine.
+  const { output } = await tar(host, root, ["--b64encode", "--format", "ustar", "-cnf", "-", ...[...asked].sort()]);
+  const found = new Map();
+  for (const entry of readTar(decode(output))) if (asked.has(entry.path)) found.set(entry.path, entry);
+  return found;
+}
+async function put(host, root, files, flags) {
+  const { code } = await tar(host, root, [flags, "-"], encode(writeTar(files)));
+  if (code !== 0) throw new Error("Couldn't write the training files");
+}
+async function confirm(host, root, files) {
+  const found = await look(host, root, files.map((f) => f.path));
+  for (const file of files) {
+    const entry = found.get(file.path);
+    if (!entry || entry.type !== "0" || (await sha256(entry.bytes)) !== file.hash) throw new Error("The training files didn't save properly");
+  }
+}
+
+const skillOf = (path) => path.split("/")[0];
+function versionOf(bytes) {
+  const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(bytes ? new TextDecoder().decode(bytes) : "");
+  const match = front && /^\s*version:\s*["']?(\d{4})-(\d\d)-(\d\d)\.(\d+)/m.exec(front[1]);
+  return match ? match.slice(1).map(Number) : null;
+}
+const compare = (a, b) => { for (let i = 0; i < 4; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+
+/** The archive's files, refusing anything but plain files inside a skill. */
+async function unpack(archive) {
+  const reader = new Blob([archive]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+  const parts = []; let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > MAX_UNPACKED) { await reader.cancel(); throw new Error("The training archive is too big"); }
+    parts.push(value);
+  }
+  const files = [], seen = new Set();
+  for (const entry of readTar(new Uint8Array(await new Blob(parts).arrayBuffer()))) {
+    if (entry.type === "5") continue;
+    const path = entry.path.replace(/^\.\//, "");
+    if (entry.type !== "0" || !/^[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9_][A-Za-z0-9._-]*)+$/.test(path) || /\.(\/|$)/.test(path) || seen.has(path.toLowerCase()))
+      throw new Error("The training archive has a file it shouldn't");
+    seen.add(path.toLowerCase());
+    files.push({ path, mode: entry.mode, bytes: entry.bytes, hash: await sha256(entry.bytes) });
+  }
+  if (!files.length || files.length > MAX_FILES) throw new Error("The training archive has the wrong number of files");
+  return files;
+}
+
+/** Installs checked training into one skills folder. A skill is added, brought
+ * up to date, or left exactly as it is: changed by the owner, newer, or a link.
+ * Replaced files are backed up first. */
+async function installFiles(host, root, files, known = KNOWN) {
+  const found = await look(host, root, [...files.map((f) => f.path), RECEIPT]);
+  let receipt = {};
+  try {
+    const saved = JSON.parse(new TextDecoder().decode(found.get(RECEIPT)?.bytes)).files;
+    if (saved && typeof saved === "object") receipt = saved;
+  } catch { /* none yet, or not ours to trust */ }
+
+  const result = { added: [], updated: [], same: [], kept: [], backup: null };
+  const create = [], replace = [], backup = [], ours = [];
+  for (const skill of new Set(files.map((f) => skillOf(f.path)))) {
+    const mine = files.filter((f) => skillOf(f.path) === skill);
+    const missing = [], changed = [];
+    let reason = null, edited = false;
+    for (const [path, entry] of found)
+      if (skillOf(path) === skill && entry.type !== "0" && entry.type !== "5") reason = "linked";
+    for (const file of mine) {
+      const entry = found.get(file.path);
+      if (!entry) { missing.push(file); continue; }
+      if (entry.type !== "0") { reason = "linked"; continue; }
+      const hash = await sha256(entry.bytes);
+      if (hash === file.hash) continue;
+      changed.push(file);
+      if (receipt[file.path] !== hash && !known.has(await fingerprint(file.path, hash))) edited = true;
+      file.before = { path: file.path, mode: entry.mode, bytes: entry.bytes, hash };
+    }
+    if (!reason && changed.length) {
+      const has = versionOf(found.get(`${skill}/SKILL.md`)?.bytes);
+      const brings = versionOf(mine.find((f) => f.path === `${skill}/SKILL.md`)?.bytes);
+      if (has && brings && compare(has, brings) > 0) reason = "newer";
+      else if (edited) reason = "changed";
+    }
+    if (reason) { result.kept.push({ skill, reason }); continue; }
+    ours.push(...mine);
+    create.push(...missing); replace.push(...changed); backup.push(...changed.map((f) => f.before));
+    (missing.length === mine.length ? result.added : missing.length + changed.length ? result.updated : result.same).push(skill);
+  }
+  // SKILL.md goes last, so a half-written skill never looks finished.
+  const last = (a, b) => Number(a.path.endsWith("/SKILL.md")) - Number(b.path.endsWith("/SKILL.md"));
+  if (backup.length) {
+    const now = new Date(), two = (n) => String(n).padStart(2, "0");
+    result.backup = `${BACKUPS}/${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}-${String(now.getMilliseconds()).padStart(3, "0")}`;
+    await put(host, result.backup, backup, "-xkf");
+    await confirm(host, result.backup, backup);
+  }
+  // -k: a file we took for missing is never written over if it is there.
+  if (create.length) await put(host, root, create.sort(last), "-xkf");
+  if (replace.length) await put(host, root, replace.sort(last), "-xf");
+  if (create.length || replace.length) await confirm(host, root, [...create, ...replace]);
+  if (ours.some((f) => receipt[f.path] !== f.hash)) {
+    const bytes = new TextEncoder().encode(JSON.stringify({ version: 1, files: { ...receipt, ...Object.fromEntries(ours.map((f) => [f.path, f.hash])) } }, null, 1));
+    await put(host, root, [{ path: RECEIPT, mode: 0o644, bytes }], "-xf");
+  }
+  return result;
+}
+
+/** Downloads, checks and installs the training a card names, for one agent
+ * type. Throws when it can't; the agent then sets itself up from its card. */
+async function installTraining(host, typeKey, prompt, known = KNOWN) {
+  const root = SKILL_FOLDERS[typeKey], training = trainingOf(prompt);
+  if (!root || !training) throw new Error("This card has no training to install");
+  if (!host.spawn || !host.requestBytes) throw new Error("This version of Buzz can't install training");
+  let response;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      response = await host.requestBytes({ url: training.url, maxBytes: MAX_DOWNLOAD, timeoutMs: 30000 });
+      if (response.status === 200) break;
+      throw new Error(`BraveBrand answered ${response.status}`);
+    } catch (error) {
+      if (attempt === 1) throw error;
+      await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+  if ((await sha256(response.body)) !== training.sha256) throw new Error("The training download didn't match its checksum");
+  return installFiles(host, root, await unpack(response.body), known);
+}
+
+
 const MARKUP = `
 <div class="bb-root">
 <div class="bb-scroll">
@@ -164,14 +403,13 @@ function mountSheet(root, { agents, host }) {
   let premiumEntry = false;
 
   // Recognise the verified previous Blaze name without changing existing agents.
-  const agentNames = () => new Set(agents.snapshot().agents.map((a) => a.name));
   const displayOf = (s) => (s.pack && manifests[s.pack] && manifests[s.pack].display) || "";
-  const hired = (s) => {
-    const names = agentNames();
-    return !!(s.pack && displayOf(s) && (names.has(displayOf(s)) ||
-      (s === FRED && names.has("Fred (Graphic Designer)")) ||
-      (s.pack === "blaze" && names.has("Blaze (Video Editor & Ads Manager)"))));
+  const hiredAgent = (s) => {
+    if (!s.pack || !displayOf(s)) return undefined;
+    const names = [displayOf(s), s === FRED && "Fred (Graphic Designer)", s.pack === "blaze" && "Blaze (Video Editor & Ads Manager)"];
+    return agents.snapshot().agents.find((a) => names.includes(a.name));
   };
+  const hired = (s) => !!hiredAgent(s);
   const agentName = (s) => (/^[A-Z][a-z]+(?= \()/.exec(displayOf(s)) || [displayOf(s) || s.role])[0];
 
   // ---------- height: the board fills the page area like 100vh did ----------
@@ -343,6 +581,7 @@ function mountSheet(root, { agents, host }) {
   const spotCard = $("#spot-card");
   const spotImg = $("#spot-img");
   let open = null, returnFocus = null, hiring = null, hireError = "";
+  let updating = null, trainingNote = "";
 
   const claudeKey = "buzz.claude-code/claude-code";
   const hireTypes = () => agents.types().filter(t => !t.remote &&
@@ -406,6 +645,15 @@ function mountSheet(root, { agents, host }) {
     }
     if (hired(s)) {
       act.innerHTML = `<span class="spot-tiny">${agentName(s)} is on your team in this community. Find them in Agents and say hello.</span>`;
+      const record = hiredAgent(s);
+      if (host.spawn && SKILL_FOLDERS[record.type] && (record.place ?? "here") === "here") {
+        const button = document.createElement("button");
+        button.className = "premium-secondary"; button.type = "button"; button.dataset.train = s.id;
+        button.disabled = !!updating; button.textContent = updating === s.id ? "Checking training…" : "Update training";
+        const status = document.createElement("span");
+        status.className = "spot-tiny"; status.setAttribute("role", "status"); status.textContent = trainingNote;
+        act.append(button, status);
+      }
       return;
     }
     const busy = hiring === s.id;
@@ -425,12 +673,12 @@ function mountSheet(root, { agents, host }) {
       return;
     }
     act.innerHTML = `<button class="cta" data-hire="${s.id}"${busy ? " disabled" : ""}>${busy ? "Hiring…" : "Employ Me"}</button>
-      <span class="spot-tiny">${hireError || `${agentName(s)} joins this community straight away. Say hello in Buzz.`}</span>`;
+      <span class="spot-tiny">${hireError || busy && `Adding ${agentName(s)}’s training to this computer…` || `${agentName(s)} joins this community straight away. Say hello in Buzz.`}</span>`;
   }
 
   function openSpot(s) {
     if (!open) returnFocus = root.activeElement;
-    if (open !== s) { hireError = ""; premiumEntry = false; }
+    if (open !== s) { hireError = ""; trainingNote = ""; premiumEntry = false; }
     open = s;
     $("#spot-stats").innerHTML = s.stats
       ? `<div><dt>You get</dt><dd>${s.stats.get}</dd></div>
@@ -482,6 +730,8 @@ function mountSheet(root, { agents, host }) {
       spot.querySelector("[data-premium-entry]").focus(); return;
     }
     if (e.target.closest("button[data-retry]")) { loadError = ""; boot(); return; }
+    const train = e.target.closest("button[data-train]");
+    if (train && !train.disabled) { updateTraining(SEATS.find((q) => q.id === train.dataset.train)); return; }
     const button = e.target.closest("button[data-hire]");
     if (!button || button.disabled) return;
     const s = SEATS.find((q) => q.id === button.dataset.hire);
@@ -522,33 +772,68 @@ function mountSheet(root, { agents, host }) {
     hireError = message;
     renderAll();
   }
+  async function cardOf(s) {
+    if (cards[s.pack]) return cards[s.pack];
+    const from = key;
+    let card;
+    try { card = await json(`${HOME}/${keyFor(s)}/${s.pack}/${manifests[s.pack].card}`); }
+    catch { throw new Error(OFFLINE); }
+    if (from !== key || !alive) return null;
+    if (card) cards[s.pack] = card;
+    return card;
+  }
+  function keptNote(result) {
+    const named = (reason) => result.kept.filter((k) => k.reason === reason).map((k) => k.skill).join(", ");
+    const changed = [named("changed"), named("linked")].filter(Boolean).join(", ");
+    return changed ? ` These have your own changes, so they were left as they are: ${changed}.` : "";
+  }
+  async function updateTraining(s) {
+    if (updating || hiring) return;
+    updating = s.id; trainingNote = ""; renderAll();
+    let note;
+    try {
+      const record = hiredAgent(s), card = await cardOf(s);
+      if (!record || card === null) { updating = null; renderAll(); return; }
+      const result = await installTraining(host, record.type, card?.definition?.systemPrompt);
+      note = (result.added.length + result.updated.length
+        ? `${agentName(s)}’s training is updated. Start a new chat to use it.`
+        : result.kept.length ? "Nothing needed updating." : `${agentName(s)}’s training is already up to date.`)
+        + keptNote(result) + (result.backup ? ` The old files are in ${result.backup}.` : "");
+    } catch (error) {
+      note = `The training wasn’t updated. ${String((error && error.message) || error)}. ${agentName(s)} carries on as before.`;
+    }
+    updating = null;
+    if (open === s) trainingNote = note;
+    renderAll();
+  }
   async function doHire(s, anchor, selectedType) {
     const m = manifests[s.pack];
     if (!m || m.locked || hired(s) || hiring || (s === FRED && membership?.tier !== "premium")) return;
-    const hireKey = key;
     const types = hireTypes();
     if (!selectedType && types.length > 1) return openSpot(s);
     const type = selectedType ? types.find(t => t.key === selectedType) : types[0];
     if (!type) return showHireError(s, "Connect Goose, Claude or Codex under Settings → Agent setup, then try again.");
     hiring = s.id; hireError = ""; renderAll();
     try {
-      let card = cards[s.pack];
-      if (!card) {
-        try { card = await json(`${HOME}/${keyFor(s)}/${s.pack}/${m.card}`); }
-        catch { throw new Error(OFFLINE); }
-        if (hireKey !== key || !alive) { hiring = null; return; }
-        if (card) cards[s.pack] = card;
-      }
+      const card = await cardOf(s);
+      if (card === null) { hiring = null; return; }
       const def = card && card.definition;
       if (!def || typeof def.systemPrompt !== "string" || !def.name) throw new Error("The employee card didn't load. Try again.");
       const firstEver = !SEATS.some(hired);
-      await agents.port({ source: "shared", type: type.key, name: s === FRED && def.name === "Fred" ? "Fred (Graphic Designer)" : def.name,
+      // Training first, so it is there for the first conversation. If it can't
+      // be installed the hire goes ahead: the card still tells the employee how
+      // to ask for it and download it on their first job.
+      let trained = null;
+      try { trained = await installTraining(host, type.key, def.systemPrompt); }
+      catch (error) { console.warn("BraveBrand Team: training not installed at hire:", String((error && error.message) || error)); }
+      await agents.port({ source: "shared", type: type.key, name: s === FRED && def.name === "Fred" ? "Fred (Graphic Designer)" : s.pack === "blaze" && def.name === "Blaze" ? displayOf(s) : def.name,
         picture: s === FRED || s === GORDY ? card.profile.avatarUrl : `${HOME}/art/${AVATARS[s.pack]}`, instructions: def.systemPrompt,
         ...(type.key === claudeKey && typeof def.model === "string" && def.model.trim() ? { config: { ...type.defaults().config, model: def.model } } : {}) });
       if (!alive) return;
       hiring = null;
       if (open) closeSpot();
       renderAll();
+      const training = trained ? ` Training is in place.${keptNote(trained)}` : " Training gets added on the first job.";
       const colors = [s.accent, "#16314c", s.accent, "#bbdcef"];
       const target = roomEl(s.id) || house;
       const box = target.getBoundingClientRect(), frame = shell.getBoundingClientRect();
@@ -556,9 +841,9 @@ function mountSheet(root, { agents, host }) {
       if (firstEver) {
         const t = setTimeout(() => burst(shell.clientWidth / 2, shell.clientHeight / 3, colors, 90), 350);
         disposers.push(() => clearTimeout(t));
-        flashPulse("Your company just made its first hire.", 6000);
+        flashPulse(`Your company just made its first hire.${training}`, 6000);
       } else {
-        flashPulse(`${agentName(s)} just joined your team.`, 4000);
+        flashPulse(`${agentName(s)} just joined your team.${training}`, 6000);
       }
     } catch (error) {
       if (!alive) return;

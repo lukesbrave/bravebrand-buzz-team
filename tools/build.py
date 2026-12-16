@@ -59,6 +59,11 @@ for family, weight, name in [
 icon_url = "data:image/png;base64," + base64.b64encode(ICON_SOURCE.read_bytes()).decode()
 
 out = (HERE / "plugin.template.js").read_text()
+# The training installer, inlined: a plugin is one file. Its exports are for the tests.
+training = re.sub(r"(?m)^export ", "", (HERE / "training.js").read_text())
+known = json.loads((HERE / "known-training.json").read_text())
+assert "/*KNOWN*/[]" in training and "/*TRAINING*/" in out
+out = out.replace("/*TRAINING*/", training.replace("/*KNOWN*/[]", json.dumps(known, separators=(",", ":"))))
 for marker, value in [('"/*ASSETS*/"', json.dumps(assets)), ('/*CSS*/""', json.dumps(css)),
                       ("/*FONTS*/[]", json.dumps(fonts)), ('"/*ICON*/"', json.dumps(icon_url))]:
     assert marker in out, marker

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tools/activation.test.mjs tools/hiring.test.mjs"
+    "test": "node --test tools/activation.test.mjs tools/hiring.test.mjs tools/training.test.mjs"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.2",
