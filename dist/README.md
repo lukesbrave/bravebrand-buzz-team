@@ -17,4 +17,15 @@ Already Premium? Open a locked employee and choose **Already Premium? Enter your
 
 ## Already have your team?
 
-Keep your existing employees and conversations. This plugin does not replace their training or automatically update them. If an employee you already have is not recognised, ask for help before hiring another copy.
+Keep your existing employees and conversations. This plugin only updates their training when you choose **Update training**. If an employee you already have is not recognised, ask for help before hiring another copy.
+
+## Training
+
+Hiring also puts the employee's training on your computer, in the skills folder
+their agent setup reads. For someone you hired earlier, open them on the team
+page and choose **Update training**. Skills you changed yourself are left as they
+are, and anything replaced is first copied to `~/.bravebrand/training-backups`.
+
+For this the plugin asks to start `tar`, the unpacking tool that comes with macOS
+and Windows. If the training can't be added, the employee still joins and offers
+to add it on their first job.

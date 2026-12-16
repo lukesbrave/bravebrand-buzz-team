@@ -5,6 +5,13 @@ import {readFileSync} from 'node:fs';
 import {Window} from 'happy-dom';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
+import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
+import {mkdtempSync,readFileSync as read,writeFileSync,existsSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {writeTar} from './training.js';
+import {testHost} from './training-host.mjs';
 import {flushSync} from 'react-dom';
 const source=readFileSync(process.env.HIRING_TEST_ARTIFACT || new URL('../dist/plugin.js',import.meta.url),'utf8');
 const wait=async fn=>{for(let i=0;i<800;i++){if(fn())return;await new Promise(r=>setTimeout(r,10));}throw Error('Expected lifecycle state did not arrive');};
@@ -17,10 +24,10 @@ async function fixture(options={}) {
  globalThis.ResizeObserver=class{observe(){}disconnect(){}};
  Object.defineProperty(window.HTMLElement.prototype,'clientWidth',{configurable:true,get:()=>options.mobile?800:1400});
  window.HTMLCanvasElement.prototype.getContext=()=>({clearRect(){}});
- const card={definition:{name:'Simon — Digital Home Manager',systemPrompt:'Unchanged fixture instructions.\nRetain exact bytes.',model:'opus'}};
+ const card={definition:{name:options.cardName??'Simon — Digital Home Manager',systemPrompt:options.prompt??'Unchanged fixture instructions.\nRetain exact bytes.',model:'opus'}};
  let saved=options.records ?? (options.names ? options.names.map(name=>({name})) : options.existing?[{name:card.definition.name}]:[]);
  let page,requests=0,manifestDone=false;const calls=[],subscribers=[],seen=[];
- const ctx={react:React,pages:{register:p=>page=p},agents:{snapshot:()=>({agents:saved}),subscribe:fn=>{subscribers.push(fn);return()=>{};},types:()=>options.types??[claude],port:async input=>{calls.push(input);if(options.portError)throw Error('Fixture hire failed');saved.push({name:input.name});subscribers.forEach(fn=>fn());return{notes:[]};}},host:{request:async({url})=>{
+ const ctx={react:React,pages:{register:p=>page=p},agents:{snapshot:()=>({agents:saved}),subscribe:fn=>{subscribers.push(fn);return()=>{};},types:()=>options.types??[claude],port:async input=>{calls.push(input);if(options.portError)throw Error('Fixture hire failed');saved.push({name:input.name});subscribers.forEach(fn=>fn());return{notes:[]};}},host:{...options.host,request:async({url})=>{
    requests++;if(options.offline)throw Error('Fixture offline');if(options.refused)return{status:403,body:'{}'};
    const path=new URL(url).pathname;seen.push(path);
    if(options.gordy){
@@ -295,4 +302,47 @@ test('Standard sees Gordy as a Premium upgrade and never asks for his files',asy
   assert.doesNotMatch(f.root.querySelector('#spot-act').textContent,/latest link/);
   assert.equal(f.seen.some(p=>p.includes('gordy')),false);
  } finally { f.close(); }
+});
+
+const trainingFor=(t,body='One\n')=>{
+ const home=mkdtempSync(join(tmpdir(),'bb-hire-'));t.after(()=>rmSync(home,{recursive:true,force:true}));
+ const archive=new Uint8Array(gzipSync(writeTar([{path:'simon/SKILL.md',mode:0o644,bytes:new TextEncoder().encode(body)}])));
+ const prompt=`Work.\n\nURL: https://home.bravebrand.com/${'1'.repeat(24)}/architect/t.tar.gz\nSHA-256: ${createHash('sha256').update(archive).digest('hex')}\n`;
+ return{archive,prompt,file:join(home,'.claude/skills/simon/SKILL.md'),host:testHost(home,()=>({status:200,body:archive}))};
+};
+test('hiring installs the training before the employee joins',async t=>{
+ const s=trainingFor(t),f=await fixture({prompt:s.prompt,host:s.host});try{
+  await f.hire();await wait(()=>f.calls.length===1);
+  assert.equal(read(s.file,'utf8'),'One\n');assert.equal(f.calls[0].instructions,s.prompt);
+  await wait(()=>f.root.querySelector('#pulse').textContent.includes('Training is in place.'));
+ }finally{f.close();}
+});
+test('a failed training install still hires, with the card as the backup',async t=>{
+ const s=trainingFor(t),f=await fixture({prompt:s.prompt,host:{...s.host,requestBytes:async()=>({status:200,body:new Uint8Array([1])})}});try{
+  await f.hire();await wait(()=>f.calls.length===1);
+  assert.equal(existsSync(s.file),false);assert.equal(f.calls[0].instructions,s.prompt);
+  await wait(()=>f.root.querySelector('#pulse').textContent.includes('Training gets added on the first job.'));
+ }finally{f.close();}
+});
+test('Update training adds it for an employee already hired, keeps the owner’s changes, and hires nobody',async t=>{
+ const s=trainingFor(t),name='Simon — Digital Home Manager';
+ const f=await fixture({prompt:s.prompt,host:s.host,records:[{name,type:claude.key,place:'here'}]});try{
+  await f.hire();const button=()=>f.root.querySelector('[data-train]'),said=text=>wait(()=>f.root.querySelector('#spot-act').textContent.includes(text));
+  button().click();await said('training is updated');assert.equal(read(s.file,'utf8'),'One\n');
+  button().click();await said('already up to date');
+  writeFileSync(s.file,'Mine\n');button().click();await said('your own changes, so they were left as they are: simon');
+  assert.equal(read(s.file,'utf8'),'Mine\n');assert.equal(f.calls.length,0);
+ }finally{f.close();}
+});
+for(const [why,record,host] of [['an employee on another computer',{type:claude.key,place:'elsewhere'},true],['an older Buzz',{type:claude.key},false]])test(`no Update training for ${why}`,async t=>{
+ const s=trainingFor(t),f=await fixture({prompt:s.prompt,host:host?s.host:{},records:[{name:'Simon — Digital Home Manager',...record}]});try{
+  await f.hire();assert.match(f.root.querySelector('#spot-act').textContent,/on your team/);assert.equal(f.root.querySelector('[data-train]'),null);
+ }finally{f.close();}
+});
+test('Blaze, whose card says only his first name, shows as hired afterwards',async()=>{
+ const f=await fixture({cardName:'Blaze'});try{
+  await wait(()=>f.root.querySelector('#tiername').textContent==='Premium');f.root.querySelector('[aria-label^="Video Editor"]').click();
+  await wait(()=>f.root.querySelector('[data-hire="adsmanager"]'));f.root.querySelector('[data-hire="adsmanager"]').click();
+  await wait(()=>f.calls.length===1);assert.equal(f.calls[0].name,'Blaze (Video Editor)');await wait(()=>f.root.querySelector('[aria-label="Video Editor, on your team"]'));
+ }finally{f.close();}
 });

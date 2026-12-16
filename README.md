@@ -24,7 +24,19 @@ Open the plugin's details in Settings, choose **Check for updates**, then
 **Update** and confirm the review. Do not delete the plugin or rehire employees.
 
 This updates the recruiting page, including its branding and Premium access
-screen. It does not replace existing employees, chats or training.
+screen. It does not replace existing employees or chats, and it leaves their
+training alone until you choose **Update training**.
 See [installation and update instructions](releases/GITHUB-INSTALL.md).
 
 The sidebar uses the BB monogram; the plugin listing uses the BRAVE wordmark.
+
+## Training
+
+Hiring also puts the employee's training on your computer, in the skills folder
+their agent setup reads. For someone you hired earlier, open them on the team
+page and choose **Update training**. Skills you changed yourself are left as they
+are, and anything replaced is first copied to `~/.bravebrand/training-backups`.
+
+For this the plugin asks to start `tar`, the unpacking tool that comes with macOS
+and Windows. If the training can't be added, the employee still joins and offers
+to add it on their first job.
