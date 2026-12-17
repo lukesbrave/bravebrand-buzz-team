@@ -65,9 +65,9 @@ const GORDY = { id:'salesrep', pack:'gordy-proposals', role:'Sales Manager', slo
   { id:'adsmanager', pack:'blaze', role:'Video Editor', slot:'r3',
     stepName:'Step Six', accent:'#a1386e',
     stats:{get:'Edited clips, captions and videos ready to share',
-      run:'Included editing tools, your editor, and Meta ad setup',
+      run:'Clean cuts, custom captions and graphics, Meta ad setup',
       so:'Drop in a video. Get a finished edit back.'},
-    desc:'Drop a video into Buzz, tell Blaze what you want, and he can get to work. His included tools help trim footage, turn longer recordings into clips, add captions and export finished videos. Prefer your own editor? He can help connect your existing workflow and guide you through setup. He also helps connect Meta and prepare ads for your review. Blaze checks the video tools are ready and helps with any setup first.' },
+    desc:'Give Blaze a recording and tell him what you want. He takes out the pauses and retakes, finds the best clips in your podcasts, calls and lessons, and cuts long videos down once you’ve approved his suggestions. Love how another creator’s videos look? Send him one and he’ll build you a style of your own, captions and graphics included. New to editing? He walks you through the setup. He can also connect Meta and prepare ads for your review.' },
     FRED,
     GORDY,
 ];
